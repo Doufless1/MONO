@@ -120,3 +120,123 @@ the R502's main supply (always on as wired; a load switch would let only the
 2 µA touch line stay up), the 50 Hz IMU polling (the LSM6DS3TR-C's wake-up
 interrupt on INT1, P0.11, would replace it), advertising, and the ~3 µA
 battery divider kept enabled because driving P0.14 high is unsafe.
+
+## MONO v3
+
+![MONO v3, closed](images/v3_closed.png)
+
+The pop-out wallet: six cards in a 65 × 105 × 13 mm case. A fingerprint on the
+R502 heats a nitinol wire, the wire pulls the lever, the lever's pin slides off
+the carriage's ledge, and two springs lift the cards 28 mm, staggered so the
+back card shows about 26 mm and the front one about 13.5 mm. Push them back down and the catch clicks shut.
+Everything is modelled in Blender from one parameter block
+(`cad/blender/mono_v3.py`), and `tests/test_cad_v3.py` measures the result.
+
+![MONO v3, open](images/v3_open.png)
+![MONO v3, exploded](images/v3_exploded.png)
+
+### What changes from Model B
+
+Remove the servo and the 0905 buzzer. Add:
+
+| Part | Qty | Note |
+|---|---|---|
+| 0.1 mm 90 °C nitinol wire, with crimp tubes | about 100 mm, 2 crimps | the latch actuator: 82 mm between its posts, plus a loop at each end |
+| 8530 passive SMD buzzer | 1 | sits between its duct ribs; the sound leaves through slots in the bottom edge |
+| extension springs: 0.23 mm music wire, 2.0 mm OD, 112 coils | 2 | the lift; specified below |
+| small extension spring, about 11 mm hook to hook | 1 | the catch's return spring, from the same assortment |
+| Ø3 × 1 mm magnet | 1 | glued into the carriage |
+| 8 mm glass reed switch, normally open | 1 | tells the firmware the cards are home |
+| damping grease, about 100 Pa·s (100,000 cSt silicone) | a dab | ears and channels only, never the cards; see Tuning |
+| 10 Ω ½ W resistor | 1 | in series with the nitinol wire, so a pin stuck high cannot overdrive it |
+| 1 mm piano wire | 5 mm | the catch pin, pressed into the lever |
+| 0.8 mm steel wire (a paperclip) | 2 × 2.8 mm, 2 × 1.9 mm | the spring pins: the longer two in the carriage's ears, the shorter two in the anchors |
+| M2 x 12 countersunk self-tapping screws | 4 | back plate, through the frame, into the front shell |
+| 403040 LiPo (optional) | 1 | 30.5 × 42 × 4.2 with its PCM |
+
+Kept from Model B: the XIAO, the R502-A, the LED and its 330 Ω, both 2N2222s
+with their 1 kΩ resistors, the 1N4148, and the foam tape.
+
+**The lift springs.** The model assumes 112 coils, a rate of 0.0445 N/mm and
+0.25 N of initial tension, 29.0 mm long over the end loops. Each is stretched to
+79.25 mm with the cards home (2.49 N) and 51.25 mm with them up (1.24 N). To
+check one before fitting it, hang 200 g from it: it should stretch to about
+67 mm. A stiffer spring pops faster and makes the latch harder to release, so
+match these numbers as closely as you can; a spring maker can wind them to this
+spec. The springs are a wear part: at home their end loops carry about
+three-quarters of the wire's strength, so replace the pair if the pop slows or
+a loop cracks.
+
+### Printing
+
+Every STL in `cad/stl_v3/` is already oriented for the bed. PETG, 0.2 mm
+layers, 0.4 mm nozzle, no supports on the cosmetic faces. The fits assume
+`fit = 0.20 mm`; if your printer needs more, change it in the parameter block
+and re-export (the suite proves 0.30 still assembles and latches; looser gaps
+make the pop faster, see Tuning).
+
+| File | How | Why |
+|---|---|---|
+| `V3_1_front_shell.stl` | front face down, as exported | the face is the bed's finish; the dish and the sensor lip print first |
+| `V3_2_card_frame.stl` | septum down, as exported | the septum is the flat face; the pocket and the channels print open-topped |
+| `V3_3_back_plate.stl` | outside face down | the countersinks print as cones off the bed |
+| `V3_4_carriage.stl` | back face down | the six card steps print as plain ledges |
+| `V3_5_lever.stl` | flat, as exported | the bore and the pin's press hole print round |
+| `V3_6_anchor_x2.stl` | as exported; print two | the left anchor is the right one turned over |
+
+### Assembly, from the front face down
+
+1. **Front shell**, face down on a cloth. Press in the LED, the R502 (its face
+   against the lip), the buzzer between its duct ribs, the reed between its
+   ribs, the XIAO on 0.3 mm tape between its ribs with its USB-C in the port,
+   and the LiPo on 0.3 mm tape.
+2. **Lever.** Press the 1 mm pin into its hole, put the hub on the printed
+   pivot pin, and hook the return spring between its post (low on the left)
+   and the hole in the lever's long arm.
+3. **Wire.** Crimp a loop over the top post, run the wire down the left wall,
+   loop it round the lever's crimp post with the lever against its lock stop,
+   pull it straight and snug, and crimp. The wire contracts about 2.9 mm and
+   the release takes 2.25 mm, so it can lose at most 0.6 mm of slack to the
+   loops and crimps. Do not stretch it.
+4. **Wiring**, below.
+5. **Frame**, septum down onto the front shell; the pin drops through the
+   septum window.
+6. **Carriage.** Glue the magnet into its pocket. Pin each lift spring's end
+   loops into an ear (2.8 mm pin, from outside) and into an anchor (1.9 mm pin,
+   from the rail side). Stick a 1 mm foam pad under each channel's shoulder,
+   where the ears stop at the top. Put the anchors' teeth in notch 1, grease
+   the ears and the channels below the shoulders, and lay the carriage in the
+   pocket.
+7. **Back plate**, with the four M2 x 12 countersunk screws. Snug, not tight:
+   they cut their own thread.
+8. **Cards last.** Slide the six in at the mouth and push them down until the
+   catch clicks.
+
+### Tuning
+
+- **Rise speed.** The pop should take about 0.3 s empty and 0.45 s with six
+  cards. The model assumes 100 Pa·s grease; anything from 80 to 135 Pa·s keeps
+  it between 0.25 and 0.6 s. The grease works in the gap round the ears, so
+  loose prints (or a larger `fit`) pop faster. Too fast: use thicker grease, or
+  move both anchors down a notch (notch 2, less preload). Too slow: thinner
+  grease, or up a notch (notch 0, more preload).
+- **Card retention.** Before trusting it with your cards, load six, close it
+  and shake it upside down, then open it and shake it again. At the default
+  `nub_interference` (0.15 mm) the nubs hold six cards with about twice their
+  weight, and about 0.07 mm less lets them slide, which is within a printer's
+  error. If a card slides, raise `nub_interference` by 0.05 mm and reprint the
+  frame; if the cards are hard to pull out, lower it.
+
+### Wiring
+
+- **D1:** reed switch to GND, using the internal pull-up. LOW means the cards
+  are home.
+- **D3:** through 1 kΩ to the base of a 2N2222, emitter to GND. The collector
+  switches the nitinol wire's low end; its top end comes from BAT+ through the
+  10 Ω ½ W resistor.
+- **Wire current:** the 82 mm wire is about 10 to 12 Ω. With the resistor in
+  series it carries about 140 mA on a nearly flat battery and up to 200 mA on a
+  full one, around its 180 mA rating, so even a pin stuck high cannot overdrive
+  it; without the resistor it would draw about 0.35 to 0.4 A. On a nearly flat
+  battery the wire pulls more slowly. Project 2's firmware only has to switch D3
+  on for about a second.

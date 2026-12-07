@@ -6,6 +6,7 @@ Six suites. None of them needs a board, a sensor, a servo or a battery.
 |---|---|---|
 | `test_firmware.cpp` | the real `mono_firmware.ino`, compiled for your PC against the virtual hardware in `sim/mocks/`, on a virtual clock — in three builds | protocol, security policy, settings, persistence, every state transition, and that nothing blocks |
 | `test_cad.py` | measurements taken off the generated meshes, plus `cad/dmu.py`'s digital mock-up | printability, envelopes, mating, clashes, access paths, fasteners, and that the committed STLs are current |
+| `test_cad_v3.py` | MONO v3 built in background Blender 5.1 from its parameter block, then measured | walls, fits, the carriage's 28 mm sweep, the catch (lock, release, knocks and drops), the print files, the renders, and that the parameter block is live |
 | `app/protocol.test.mjs` | the app's pure protocol layer, in Node | parsing, presets, the AUTH answer against a Python-computed vector |
 | `app/session.test.mjs` | the app's session layer against **the firmware compiled to WebAssembly** | pairing, HMAC authentication, enrolment, unlock, alarms, walk-away and reconnect — the app and the wallet actually agree |
 | `app/transport.test.mjs` | the Web Bluetooth transport against a fake GATT stack, as strict as Chrome's | one write in flight at a time, 20-byte chunks, no lost first line, streaming decode, lost versus closed |
@@ -35,6 +36,15 @@ Geometry (`--regen` also proves `N_CARDS_B` really drives the pocket):
 pip install -r cad/requirements.txt
 python tests/test_cad.py --regen
 python cad/dmu.py                     # the mock-up's own report
+```
+
+MONO v3 in Blender 5.1 (set `BLENDER` if it is not in the usual place; `--regen`
+rebuilds four variants to prove the parameter block is live):
+
+```bash
+python tests/test_cad_v3.py --regen
+python cad/blender/mono_v3.py --checks          # the mock-up's own report
+python cad/blender/mono_v3.py --stl cad/stl_v3 --render docs/images --blend cad/blender/mono_v3.blend
 ```
 
 The app against the firmware:
