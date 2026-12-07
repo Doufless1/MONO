@@ -44,6 +44,13 @@ done
 step "2/4  CAD geometry and the digital mock-up"
 "$PY" tests/test_cad.py --regen || rc=1
 
+step "2b/4  MONO v3 in Blender: geometry, the catch, print files, renders and the liveness proof"
+if "$PY" cad/blender/v3_launch.py --probe >/dev/null 2>&1; then
+  "$PY" tests/test_cad_v3.py --regen || rc=1
+else
+  echo "  Blender 5.1 not found - skipping the v3 CAD suite"
+fi
+
 step "3/4  the firmware as WebAssembly, and the app's suites: against it, and against a fake Bluetooth stack"
 if command -v zig >/dev/null 2>&1 || [ -n "${ZIG:-}" ]; then
   "$PY" sim/build_wasm.py || rc=1

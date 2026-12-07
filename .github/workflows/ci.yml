@@ -83,6 +83,34 @@ jobs:
       - run: pip install -r cad/requirements.txt
       - run: python tests/test_cad.py --regen
 
+  cad-v3:
+    name: MONO v3 in Blender 5.1 - geometry, the catch, print files and the liveness proof
+    runs-on: ubuntu-latest
+    env:
+      BLENDER_VERSION: "5.1.1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        id: blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - name: Download Blender
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -sSfL "https://download.blender.org/release/Blender5.1/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+            | tar -xJ -C ~/blender --strip-components=1
+      - name: X and GL runtime libraries for background Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 \
+            libxkbcommon0 libsm6 libice6 libgl1 libegl1 libglu1-mesa libxrandr2 libxinerama1 libxcursor1 \
+            libwayland-client0
+      - name: The v3 suite, with the regen proof
+        run: BLENDER="$HOME/blender/blender" python3 tests/test_cad_v3.py --regen
+
   app:
     name: App - unit, transport and shell suites, and the session against the real firmware as WebAssembly
     runs-on: ubuntu-latest

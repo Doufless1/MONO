@@ -16,3 +16,6 @@ Thumbs.db
 #   cad/stl/, cad/assembly/   python cad/mono_wallet_cad.py   (tests/test_cad.py)
 #   sim/mono_wallet.wasm      python sim/build_wasm.py        (CI rebuilds and compares)
 #   docs/images/              tools/render.py, tools/snap.mjs
+
+# Blender's automatic backup of the previous save
+*.blend1
